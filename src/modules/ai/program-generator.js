@@ -2,6 +2,7 @@ import axios from 'axios';
 import { z } from 'zod';
 
 import { query } from '../../config/db.js';
+import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/apiError.js';
 import { programSchema } from '../programs/program.schema.js';
 
@@ -92,8 +93,8 @@ const responseJsonSchema = {
     },
 };
 
-const openai = axios.create({
-    baseURL: 'https://api.openai.com/v1',
+const openRouter = axios.create({
+    baseURL: 'https://openrouter.ai/api/v1',
     timeout: 75_000,
 });
 
@@ -175,8 +176,8 @@ export const generateProgram = async (userId, body) => {
   }
 
   const answers = parsedAnswers.data;
-  const apiKey = process.env.OPENAI_API_KEY;
-  const model = process.env.OPENAI_PROGRAM_MODEL || 'gpt-5-mini';
+  const apiKey = env.openRouterApiKey;
+  const model = env.openRouterModel;
 
   if (!apiKey) {
     throw new ApiError(
@@ -201,7 +202,7 @@ export const generateProgram = async (userId, body) => {
   let response;
 
   try {
-    response = await openai.post(
+    response = await openRouter.post(
       '/chat/completions',
       {
         model,
@@ -235,7 +236,7 @@ export const generateProgram = async (userId, body) => {
       }
     );
   } catch (error) {
-    console.error('OpenAI program generation error:', {
+    console.error('OpenRouter program generation error:', {
       status: error.response?.status,
       code: error.code,
     });

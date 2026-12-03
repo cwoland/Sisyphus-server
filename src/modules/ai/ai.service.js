@@ -135,8 +135,14 @@ export const sendMessageToAI = async (conversationId, userId, userMessage) => {
       aiResponseText = data.choices?.[0]?.message?.content;
       if (typeof aiResponseText !== 'string' || !aiResponseText.trim()) throw new Error('Empty response');
     } catch (error) {
-      console.error('OpenRouter error:', error.message);
-      throw new ApiError(502, 'Ошибка при обращении к AI-сервису');
+      console.error('OpenRouter error:', {
+        status: error.response?.status,
+        code: error.code,
+        message: error.message,
+        provider: error.response?.data?.error?.message,
+        model: env.openRouterModel,
+      });
+      throw new ApiError(502, 'Ошибка при обращении к AI-сервису. Проверьте логи сервера.');
     }
     // Save the pair only after a successful response. Failed retries leave no orphan questions.
     await client.query(

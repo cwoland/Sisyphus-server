@@ -2,8 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "express",
   "functions": {
+    "api/index.js": {
+      "maxDuration": 120
+    },
     "api/[...path].js": {
       "maxDuration": 120
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/api", "destination": "/api/index" },
+    { "source": "/api/:path*", "destination": "/api/index" }
+  ]
 }
